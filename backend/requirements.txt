@@ -1,0 +1,27 @@
+# Core Framework
+fastapi>=0.110.0,<0.115.0
+uvicorn[standard]>=0.28.0,<0.32.0
+pydantic>=2.6.0,<2.9.0
+pydantic-settings>=2.2.0,<2.5.0
+
+# Database & Migrations
+SQLAlchemy>=2.0.28,<2.1.0
+alembic>=1.13.0,<1.14.0
+psycopg2-binary>=2.9.9
+
+# Security & Authentication (JWT & Password Hashing)
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.0.1,<4.1.0
+python-multipart>=0.0.9
+
+# PDF Invoice Generation (Backend Native)
+reportlab>=4.1.0,<4.3.0
+
+# Persistent Object Storage (Cloudflare R2 / AWS S3)
+boto3>=1.34.0
+
+# Testing & HTTP Client
+httpx>=0.27.0
+pytest>=8.0.0
+
