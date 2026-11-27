@@ -100,7 +100,7 @@ export default function LoginPage() {
                 if (errors.identifier) setErrors({ ...errors, identifier: null });
                 if (apiError) setApiError(null);
               }}
-              placeholder="admin@ranesresort.com"
+              placeholder="username"
               icon={Mail}
               error={errors.identifier}
               required
@@ -156,7 +156,7 @@ export default function LoginPage() {
           <div className="mt-6 pt-4 border-t border-warmgrey-200 text-center">
             <div className="inline-flex items-center space-x-1.5 text-xs text-muted-500">
               <ShieldCheck className="w-3.5 h-3.5 text-driftwood-500" />
-              <span>JWT Authentication Active • Single Owner Portal</span>
+              <span>Rane's Resort...Luxury, redefined</span>
             </div>
           </div>
         </div>

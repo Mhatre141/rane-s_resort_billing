@@ -11,6 +11,9 @@ class Room(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     room_number: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
+    floor: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
+    room_type: Mapped[str] = mapped_column(String(50), default="Room", server_default="Room", nullable=False)
+    configuration: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     default_package_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

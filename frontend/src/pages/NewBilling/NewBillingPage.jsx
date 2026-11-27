@@ -674,7 +674,9 @@ export default function NewBillingPage() {
         <div className="flex items-center space-x-2">
           <span className="text-xs text-muted-500">Selected:</span>
           <span className="px-3 py-1 rounded-lg bg-ocean-600 text-white text-xs font-bold font-mono">
-            Room {selectedRoom.room_number || '...'}
+            {selectedRoom.room_type === 'Villa'
+              ? `Villa ${selectedRoom.room_number}${selectedRoom.configuration ? ` (${selectedRoom.configuration})` : ''}`
+              : `Room ${selectedRoom.room_number || '...'}`}
           </span>
           <StatusBadge status={activeStay ? 'Occupied' : 'Vacant'} />
         </div>
@@ -702,71 +704,112 @@ export default function NewBillingPage() {
         </div>
       )}
 
-      {/* A. Room Selection Grid */}
+      {/* A. Floor-Wise Room Selection Grid */}
       <div>
-        <div className="flex items-center justify-between mb-2.5">
+        <div className="flex items-center justify-between mb-3">
           <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-700">
-            Select Cottage Room
+            Select Room / Villa by Floor
           </label>
           <span className="text-xs text-muted-400">
             {rooms.filter((r) => r.has_active_stay).length} of {rooms.length} Occupied
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {rooms.map((room) => {
-            const isSelected = room.id === selectedRoomId;
-            const isOccupied = room.has_active_stay;
-            return (
-              <button
-                key={room.id}
-                type="button"
-                onClick={() => handleSelectRoom(room)}
-                className={`flex flex-col p-3 rounded-xl border text-left transition-all relative ${
-                  isSelected
-                    ? 'bg-ocean-600 text-white border-ocean-700 shadow-md ring-2 ring-ocean-500/30'
-                    : 'bg-white hover:bg-sand-50/70 border-warmgrey-300 text-charcoal-800'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className={`text-base font-bold font-mono ${isSelected ? 'text-white' : 'text-ocean-900'}`}>
-                    Room {room.room_number}
-                  </span>
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      isOccupied ? 'bg-amber-400 ring-2 ring-amber-200' : 'bg-seafoam-400'
-                    }`}
-                    title={isOccupied ? 'Occupied' : 'Vacant'}
-                  />
-                </div>
+        <div className="space-y-4">
+          {(() => {
+            const floorLabels = { 1: '1st Floor', 2: '2nd Floor', 3: '3rd Floor' };
+            const groupedByFloor = rooms.reduce((acc, room) => {
+              const floorNum = Number(room.floor) || 1;
+              if (!acc[floorNum]) acc[floorNum] = [];
+              acc[floorNum].push(room);
+              return acc;
+            }, {});
+            const floorNumbers = Object.keys(groupedByFloor)
+              .map(Number)
+              .sort((a, b) => a - b);
 
-                <span
-                  className={`text-[11px] truncate block ${
-                    isSelected ? 'text-sand-200' : 'text-muted-500'
-                  }`}
-                >
-                  {room.notes || 'Cottage Deluxe'}
-                </span>
+            return floorNumbers.map((floorNum) => {
+              const floorRooms = groupedByFloor[floorNum];
+              const floorOccupied = floorRooms.filter((r) => r.has_active_stay).length;
+              const floorHeading = floorLabels[floorNum] || `Floor ${floorNum}`;
 
-                <div className="mt-2 flex items-center justify-between text-[10px]">
-                  <span
-                    className={`px-1.5 py-0.5 rounded font-medium ${
-                      isSelected
-                        ? 'bg-white/20 text-white'
-                        : isOccupied
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                        : 'bg-sand-100 text-driftwood-600'
-                    }`}
-                  >
-                    {isOccupied ? 'Occupied' : 'Vacant'}
-                  </span>
-                  <span className={isSelected ? 'text-sand-100' : 'text-muted-400 font-mono'}>
-                    ₹{Number(room.default_package_price).toLocaleString('en-IN')}
-                  </span>
+              return (
+                <div key={floorNum} className="space-y-2">
+                  <div className="flex items-center justify-between border-b border-warmgrey-200 pb-1">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-ocean-900">
+                      {floorHeading}
+                    </h3>
+                    <span className="text-[11px] text-muted-400">
+                      {floorOccupied} of {floorRooms.length} Occupied
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {floorRooms.map((room) => {
+                      const isSelected = room.id === selectedRoomId;
+                      const isOccupied = room.has_active_stay;
+                      const isVilla = room.room_type === 'Villa' || room.room_number === '301';
+                      const villaLabel = room.configuration ? `${room.configuration} Villa` : '4 BHK Villa';
+
+                      return (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => handleSelectRoom(room)}
+                          className={`flex flex-col p-3 rounded-xl border text-left transition-all relative ${
+                            isSelected
+                              ? 'bg-ocean-600 text-white border-ocean-700 shadow-md ring-2 ring-ocean-500/30'
+                              : 'bg-white hover:bg-sand-50/70 border-warmgrey-300 text-charcoal-800'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className={`text-base font-bold font-mono ${isSelected ? 'text-white' : 'text-ocean-900'}`}>
+                              {isVilla ? `Villa ${room.room_number}` : `Room ${room.room_number}`}
+                            </span>
+                            <span
+                              className={`w-2.5 h-2.5 rounded-full ${
+                                isOccupied ? 'bg-amber-400 ring-2 ring-amber-200' : 'bg-seafoam-400'
+                              }`}
+                              title={isOccupied ? 'Occupied' : 'Vacant'}
+                            />
+                          </div>
+
+                          <span
+                            className={`text-[11px] truncate block ${
+                              isSelected
+                                ? 'text-sand-200'
+                                : isVilla
+                                ? 'text-ocean-700 font-semibold'
+                                : 'text-muted-500'
+                            }`}
+                          >
+                            {isVilla ? villaLabel : room.notes || 'Deluxe Room'}
+                          </span>
+
+                          <div className="mt-2 flex items-center justify-between text-[10px]">
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-medium ${
+                                isSelected
+                                  ? 'bg-white/20 text-white'
+                                  : isOccupied
+                                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                  : 'bg-sand-100 text-driftwood-600'
+                              }`}
+                            >
+                              {isOccupied ? 'Occupied' : 'Vacant'}
+                            </span>
+                            <span className={isSelected ? 'text-sand-100' : 'text-muted-400 font-mono'}>
+                              ₹{Number(room.default_package_price).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </button>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
       </div>
 

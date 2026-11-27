@@ -317,3 +317,49 @@ def test_checkout_and_room_release_restrictions(client: TestClient, auth_headers
         headers=auth_headers,
     )
     assert dup_checkout.status_code == 400
+
+
+def test_floor_wise_rooms_and_villa_301_booking(client, auth_headers):
+    """
+    Verify floor-wise room seeding (1st: 101-103, 2nd: 201-206, 3rd: 301 4 BHK Villa),
+    idempotency on repeated listing, and check-in on Villa 301.
+    """
+    res1 = client.get("/api/v1/rooms", headers=auth_headers)
+    assert res1.status_code == 200
+    rooms1 = res1.json()
+
+    # Repeated call must not duplicate rooms
+    res2 = client.get("/api/v1/rooms", headers=auth_headers)
+    assert res2.status_code == 200
+    rooms2 = res2.json()
+    assert len(rooms1) == len(rooms2) == 10
+
+    by_floor = {}
+    for r in rooms1:
+        by_floor.setdefault(r["floor"], []).append(r["room_number"])
+
+    assert by_floor[1] == ["101", "102", "103"]
+    assert by_floor[2] == ["201", "202", "203", "204", "205", "206"]
+    assert by_floor[3] == ["301"]
+
+    villa = next(r for r in rooms1 if r["room_number"] == "301")
+    assert villa["floor"] == 3
+    assert villa["room_type"] == "Villa"
+    assert villa["configuration"] == "4 BHK"
+
+    # Verify check-in works on Villa 301
+    stay_res = client.post(
+        "/api/v1/stays",
+        json={
+            "room_id": villa["id"],
+            "guest_name": "Vikram Joshi",
+            "mobile_number": "+919800011223",
+            "number_of_guests": 6,
+            "package_description": "4 BHK Villa Weekend Package",
+            "package_amount": "12000.00",
+            "advance_payment": "5000.00",
+        },
+        headers=auth_headers,
+    )
+    assert stay_res.status_code == 201
+    assert stay_res.json()["room_id"] == villa["id"]
